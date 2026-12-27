@@ -3,7 +3,7 @@
 var COMBINADO = {
   VERSAO: 'Combinado das Aulas 2026-12',
   itens: [
-    ['Pagamento', 'A mensalidade vence todo dia 5 e é paga direto ao seu professor. Há carência até o dia 10. Depois disso, a matrícula e o acesso podem ser suspensos até a regularização.'],
+    ['Pagamento', 'A mensalidade é sempre adiantada e paga direto ao seu professor. O primeiro mês é pago na sua entrada; os seguintes vencem todo dia 5. Há carência até o dia 10. Depois disso, a matrícula e o acesso podem ser suspensos até a regularização.'],
     ['Valores', 'Beach tennis: R$ 205 (1x por semana) ou R$ 405 (2x). Tênis de campo: R$ 400 (1x) ou R$ 800 (2x). Funcional: valor combinado com o professor.'],
     ['Aulas no mês', 'O plano de 1x por semana tem 4 aulas por mês. O de 2x tem 8. O valor é o mesmo em todos os meses.'],
     ['5ª aula', 'Quando o mês tem uma semana a mais, a aula extra entra como saldo a seu favor. Esse saldo é usado primeiro quando houver aula a repor.'],
