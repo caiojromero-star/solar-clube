@@ -38,7 +38,7 @@
   <section id="tela-form">
     <h1 class="titulo">BEM-VINDO AO SOLAR</h1>
     <div class="titulo faixa">FAÇA SEU CADASTRO</div>
-    <p class="intro">Cadastro único do Solar Clube, para alunos, clubistas, ranking e day use. Ele libera seu acesso na catraca e organiza suas cobranças. Leva 3 minutos.</p>
+    <p class="intro">Cadastro único do Solar Clube, para alunos, clubistas, ranking e day use. Já treina com a gente? Preencha também. Leva uns 4 minutos; tenha o CPF em mãos.</p>
 
     <form id="form-cadastro" novalidate>
       <div class="armadilha" aria-hidden="true">
@@ -167,7 +167,18 @@
         <textarea id="parq-obs" maxlength="600"></textarea>
       </div>
 
-      <div class="secao">4. Termos</div>
+      <div class="escondido" id="bloco-combinado">
+        <div class="secao">4. Combinado das aulas</div>
+        <p class="dica" style="margin:4px 0 12px">Pagamento, chuva, faltas e reposições das aulas em turma.</p>
+        <div id="combinado" class="combinado"></div>
+        <div class="campo" id="c-combinado" style="margin-top:12px">
+          <label class="opcao aceite"><input type="checkbox" id="aceite-combinado"> Li e aceito o combinado das aulas.</label>
+          <div class="dica">Para consultar depois: <a href="../combinado/" target="_blank" rel="noopener" style="color:var(--amarelo)">abrir o combinado</a>.</div>
+          <div class="erro-campo">É preciso aceitar o combinado das aulas.</div>
+        </div>
+      </div>
+
+      <div class="secao" id="titulo-termos">4. Termos</div>
 
       <div class="campo" id="c-regulamento">
         <label class="opcao aceite"><input type="checkbox" id="regulamento"> Li e aceito o Regulamento Geral do Solar Clube. Declaro que as respostas do PAR-Q são verdadeiras e que estou apto à prática esportiva, que é de minha responsabilidade.</label>
@@ -203,6 +214,7 @@
   <p class="rodape">Dúvidas? WhatsApp do suporte: <a href="https://wa.me/5519994335341">(19) 99433-5341</a><br>Solar Clube · Mogi Mirim/SP</p>
 </main>
 
+<script src="../combinado/combinado.js"></script>
 <script>
   // Grava direto na tabela "cadastros" do Supabase do Solar com a chave pública.
   // O banco só aceita INSERIR (RLS): ninguém consegue ler ou mudar cadastros por aqui.
@@ -325,7 +337,12 @@
     montarTurmas();
   }
 
+  COMBINADO.mostrar(el('combinado'));
+  function ehTurma() { return valorRadio('tipo') === 'aluno' && valorRadio('tipoaula') === 'turma'; }
+
   function atualizarAluno() {
+    el('bloco-combinado').classList.toggle('escondido', !ehTurma());
+    el('titulo-termos').textContent = (ehTurma() ? '5' : '4') + '. Termos';
     var tipo = valorRadio('tipo'), mods = marcados('modalidade');
     el('bloco-aluno').classList.toggle('escondido', tipo !== 'aluno');
     var base = mods.indexOf('tenis') >= 0 && mods.indexOf('beach') < 0 ? 'tenis' : 'beach';
@@ -390,6 +407,7 @@
       parq['p' + (i + 1)] = v === 'sim';
       if (v === 'sim') algumSim = true;
     });
+    if (ehTurma()) ok = marcar('c-combinado', !el('aceite-combinado').checked) && ok;
     ok = marcar('c-regulamento', !el('regulamento').checked) && ok;
     ok = marcar('c-biometria', !el('biometria').checked) && ok;
     ok = marcar('c-lgpd', !el('lgpd').checked) && ok;
@@ -427,7 +445,7 @@
         rosto_na_catraca: rosto,
         parq: parq, parq_alerta: algumSim, parq_obs: el('parq-obs').value.trim() || null,
         aceite_regulamento: true, aceite_biometria: true, autoriza_imagem: el('imagem').checked, aceite_lgpd: true,
-        versao_regulamento: VERSAO_REGULAMENTO
+        versao_regulamento: VERSAO_REGULAMENTO + (ehTurma() ? ' + ' + COMBINADO.VERSAO : '')
       })
     }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
