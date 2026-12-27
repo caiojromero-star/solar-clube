@@ -66,3 +66,9 @@ button.enviar:disabled { opacity: 0.6; cursor: default; }
 .rodape { margin-top: 34px; font-size: 14px; color: var(--branco-suave); text-align: center; }
 .rodape a { color: var(--amarelo); }
 .botao-link { display: inline-block; margin-top: 18px; padding: 14px 22px; border-radius: 12px; background: var(--amarelo); color: var(--marinho); text-decoration: none; font-family: "Bebas Neue", "Arial Narrow", Impact, sans-serif; font-size: 24px; letter-spacing: 1px; }
+
+.combinado { border: 1px solid var(--campo-borda); border-radius: 10px; background: var(--campo); padding: 4px 16px; }
+.combinado-item { padding: 12px 0; border-top: 1px solid var(--campo-borda); }
+.combinado-item:first-child { border-top: none; }
+.combinado-item b { color: var(--amarelo); }
+.combinado-item p { font-size: 15px; margin-top: 2px; }
