@@ -8,8 +8,8 @@ var COMBINADO = {
     ['Reajuste anual', 'Os valores são reajustados uma vez por ano, em janeiro, pela inflação (IPCA acumulado em 12 meses), com aviso de 30 dias.'],
     ['Aulas no mês', 'O plano de 1x por semana tem 4 aulas por mês. O de 2x tem 8. O valor é o mesmo em todos os meses.'],
     ['5ª aula', 'Quando o mês tem uma semana a mais, a aula extra entra como saldo a seu favor. Esse saldo é usado primeiro quando houver aula a repor.'],
-    ['Chuva', 'Se a quadra não tiver condição de jogo, a aula é compensada com o seu saldo de 5ª aula. Se não houver saldo, você tem direito a uma reposição.'],
-    ['Falta', 'Avise com pelo menos 24 horas de antecedência para ter direito à reposição. Sem esse aviso, se a turma tiver aula, ela conta como dada.'],
+    ['Chuva', 'Se a quadra não tiver condição de jogo, a aula é compensada com o seu saldo de 5ª aula. Se não houver saldo, você tem direito à reposição.'],
+    ['Falta', 'A falta do aluno não dá direito à reposição. Se o professor der a aula, mesmo que para três, dois ou um aluno, ela é considerada válida para toda a turma. Só há reposição quando a aula da turma for cancelada. Se for faltar, avise o professor com pelo menos 24 horas de antecedência.'],
     ['Cancelamento da turma', 'Para cancelar a aula da turma, é preciso a concordância do professor e dos alunos. Nesse caso, a aula é reposta.'],
     ['Reposição', 'Deve ser feita em até 15 dias, em qualquer turma com vaga, mesmo com outro professor. Depois desse prazo, o direito à reposição termina.'],
     ['Saída', 'Se for parar, avise até o dia do próximo vencimento. Avisando nesse prazo, você não paga o mês seguinte.']
