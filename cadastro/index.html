@@ -148,6 +148,12 @@
           <div class="opcoes" id="lista-turmas"></div>
           <div class="erro-campo">Escolha sua turma.</div>
         </div>
+
+        <div class="campo escondido" id="c-turma2" style="margin-top:16px">
+          <label for="turma2">Treina em outra turma também?</label>
+          <select id="turma2"></select>
+          <div class="dica" id="dica-turma2">Pode ser com outro professor. Se não treina, deixe como está.</div>
+        </div>
       </div>
 
       <div class="campo" id="c-rosto">
@@ -323,6 +329,7 @@
     var tipoAula = valorRadio('tipoaula'), prof = el('professor').value, mods = marcados('modalidade');
     var mostrar = valorRadio('tipo') === 'aluno' && tipoAula === 'turma' && prof && prof !== 'outro';
     box.classList.toggle('escondido', !mostrar);
+    montarTurma2();
     if (!mostrar) return;
     var atual = valorRadio('turma');
     var ts = TURMAS.filter(function (t) { return String(t.professor_id) === prof && (!mods.length || mods.indexOf(t.modalidade) >= 0); });
@@ -335,6 +342,49 @@
         '<span class="preco">' + (MODN[t.modalidade] || t.modalidade) + (t.nivel ? ' · ' + t.nivel : '') + ' · ' + (cheia ? 'turma cheia' : livres + (livres === 1 ? ' vaga' : ' vagas')) + '</span></span></label>';
     }).join('') + '<label class="opcao"><input type="radio" name="turma" value="outra"> <span>Minha turma não está na lista<span class="preco">O professor confirma depois.</span></span></label>';
     if (atual && lista.querySelector('input[value="' + atual + '"]:not([disabled])')) lista.querySelector('input[value="' + atual + '"]').checked = true;
+    montarTurma2();
+  }
+
+  // Segunda turma (opcional): lista as turmas de todos os professores, menos a que já foi escolhida.
+  function turmaPorId(id) { return TURMAS.filter(function (t) { return String(t.id) === String(id); })[0]; }
+  function montarTurma2() {
+    var sel = el('turma2'), atual = sel.value, t1 = valorRadio('turma'), mods = marcados('modalidade');
+    var MODN = { beach: 'Beach', tenis: 'Tênis', funcional: 'Funcional' };
+    var mostrar = valorRadio('tipo') === 'aluno' && valorRadio('tipoaula') === 'turma' && !!t1 && TURMAS.length > 0;
+    el('c-turma2').classList.toggle('escondido', !mostrar);
+    sel.innerHTML = '<option value="">Não, só essa</option>';
+    if (!mostrar) return avisarTurma2();
+    PROFESSORES.forEach(function (p) {
+      var ts = TURMAS.filter(function (t) { return t.professor_id === p.id && String(t.id) !== t1 && mods.indexOf(t.modalidade) >= 0; });
+      if (!ts.length) return;
+      var g = document.createElement('optgroup'); g.label = p.nome;
+      ts.forEach(function (t) {
+        var cheia = t.vagas - t.ocupadas <= 0, o = document.createElement('option');
+        o.value = t.id; o.disabled = cheia;
+        o.textContent = t.dias.map(function (d) { return NOME_DIA[d]; }).join(' e ') + ' ' + t.inicio.slice(0, 5) + ' · ' + MODN[t.modalidade] + (t.nivel ? ' · ' + t.nivel : '') + (cheia ? ' (cheia)' : '');
+        g.appendChild(o);
+      });
+      sel.appendChild(g);
+    });
+    if (atual && sel.querySelector('option[value="' + atual + '"]:not([disabled])')) sel.value = atual;
+    avisarTurma2();
+  }
+  var freqAutomatica = false; // true quando a página marcou 2x sozinha
+  function avisarTurma2() {
+    var t2 = turmaPorId(el('turma2').value), dica = el('dica-turma2');
+    var dois = document.querySelector('input[name="frequencia"][value="2x"]');
+    if (!t2) {
+      dica.textContent = 'Pode ser com outro professor. Se não treina, deixe como está.';
+      if (freqAutomatica) { dois.checked = false; freqAutomatica = false; }
+      return;
+    }
+    if (!dois.checked) { dois.checked = true; freqAutomatica = true; }
+    el('c-frequencia').classList.remove('invalido');
+    var t1 = turmaPorId(valorRadio('turma')), texto = 'Marcamos 2x por semana. As duas turmas ficam no seu cadastro.';
+    if (t1 && t1.modalidade !== t2.modalidade && PRECOS[t1.modalidade] && PRECOS[t2.modalidade] && t1.dias.length === 1 && t2.dias.length === 1) {
+      texto += ' Como são modalidades diferentes, você paga uma aula de cada: beach ' + PRECOS.beach['1x'] + ' e tênis ' + PRECOS.tenis['1x'] + '.';
+    }
+    dica.textContent = texto;
   }
 
   function montarProfessores() {
@@ -369,6 +419,8 @@
   }
   document.querySelectorAll('input[name="tipo"], input[name="modalidade"], input[name="tipoaula"]').forEach(function (r) { r.addEventListener('change', atualizarAluno); });
   el('professor').addEventListener('change', montarTurmas);
+  el('lista-turmas').addEventListener('change', montarTurma2);
+  el('turma2').addEventListener('change', avisarTurma2);
 
   el('form-cadastro').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -439,13 +491,7 @@
       profNome = achado ? achado.nome : 'Outro / não sei';
     }
 
-    fetch(SUPABASE_URL + '/rest/v1/cadastros', {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_CHAVE_PUBLICA, Authorization: 'Bearer ' + SUPABASE_CHAVE_PUBLICA,
-        'Content-Type': 'application/json', Prefer: 'return=minimal'
-      },
-      body: JSON.stringify({
+    var dados = {
         nome: nome, cpf: cpf, celular: celular, email: email || null, data_nascimento: nascimento,
         responsavel_nome: menor ? respNome : null, responsavel_cpf: menor ? respCpf : null,
         modalidades: mods, tipo: tipo, frequencia: tipo === 'aluno' ? freq : null,
@@ -455,7 +501,18 @@
         parq: parq, parq_alerta: algumSim, parq_obs: el('parq-obs').value.trim() || null,
         aceite_regulamento: true, aceite_biometria: true, autoriza_imagem: el('imagem').checked, aceite_lgpd: true,
         versao_regulamento: VERSAO_REGULAMENTO + ' + ' + COMBINADO.VERSAO
-      })
+    };
+    // Só vai quando a pessoa escolheu uma segunda turma.
+    var turma2 = !el('c-turma2').classList.contains('escondido') && el('turma2').value;
+    if (turma2) dados.turma_id2 = Number(turma2);
+
+    fetch(SUPABASE_URL + '/rest/v1/cadastros', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_CHAVE_PUBLICA, Authorization: 'Bearer ' + SUPABASE_CHAVE_PUBLICA,
+        'Content-Type': 'application/json', Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(dados)
     }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       if (algumSim) el('msg-ok').textContent = 'Seu cadastro está no sistema. Como você respondeu SIM no PAR-Q, envie a liberação médica pelo WhatsApp do suporte antes de começar.';
