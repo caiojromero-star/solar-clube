@@ -183,13 +183,13 @@
       <div class="secao" id="titulo-termos">5. Termos</div>
 
       <div class="campo" id="c-regulamento">
-        <label class="opcao aceite"><input type="checkbox" id="regulamento"> Li e aceito o Regulamento Geral do Solar Clube. Declaro que as respostas do PAR-Q são verdadeiras e que estou apto à prática esportiva, que é de minha responsabilidade.</label>
-        <div class="dica">Quer uma cópia do Regulamento? Peça pelo WhatsApp (19) 99433-5341.</div>
+        <label class="opcao aceite"><input type="checkbox" id="regulamento"> Li e aceito o Regulamento Geral do Solar Clube. <span id="declara-saude"></span></label>
+        <div class="dica">Para ler antes de aceitar: <a href="../regulamento/" target="_blank" rel="noopener" style="color:var(--amarelo)">abrir o Regulamento</a>.</div>
         <div class="erro-campo">É preciso aceitar o Regulamento.</div>
       </div>
 
       <div class="campo" id="c-biometria">
-        <label class="opcao aceite"><input type="checkbox" id="biometria"> Autorizo o uso da minha imagem facial (biometria) na catraca, apenas para controle de acesso, segurança e registro de frequência. Os dados são apagados em até 30 dias após o fim do meu vínculo, e posso revogar a autorização pelo suporte (Art. 13).</label>
+        <label class="opcao aceite"><input type="checkbox" id="biometria"> Autorizo o reconhecimento facial na catraca, apenas para controle de acesso, segurança e registro de frequência. Os dados do meu rosto são apagados em até 30 dias após o fim do meu vínculo, e posso revogar a autorização pelo suporte (Art. 13).</label>
         <div class="erro-campo">A catraca funciona por reconhecimento facial. Sem essa autorização, fale com o suporte para combinar outra forma de acesso.</div>
       </div>
 
@@ -291,7 +291,18 @@
   parqBox.addEventListener('change', function () {
     var algumSim = PARQ.some(function (_, i) { return valorRadio('p' + (i + 1)) === 'sim'; });
     el('parq-alerta').classList.toggle('escondido', !algumSim);
+    declararSaude(algumSim);
   });
+  // Quem responde SIM não declara estar apto: declara que vai apresentar a liberação médica.
+  function declararSaude(algumSim) {
+    var t = algumSim
+      ? 'Declaro que as respostas do PAR-Q são verdadeiras e que vou apresentar a liberação médica antes de começar ou continuar as atividades.'
+      : 'Declaro que as respostas do PAR-Q são verdadeiras e que estou apto à prática esportiva, que é de minha responsabilidade.';
+    if (el('declara-saude').textContent === t) return;
+    el('declara-saude').textContent = t;
+    el('regulamento').checked = false; // o texto mudou: precisa aceitar de novo
+  }
+  declararSaude(false);
 
   // Professores (lista pública: só nome e modalidade)
   var PROFESSORES = [];
