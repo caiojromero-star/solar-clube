@@ -1,7 +1,7 @@
 // Combinado das aulas do Solar Clube: texto único, usado no cadastro e na página /combinado/.
 // Ao mudar uma regra, mude também VERSAO: ela fica gravada em cada cadastro (campo versao_regulamento).
 var COMBINADO = {
-  VERSAO: 'Combinado das Aulas 2027-01',
+  VERSAO: 'Combinado das Aulas 2027-01 v2',
   itens: [
     ['Pagamento', 'A mensalidade é sempre adiantada e paga direto ao seu professor. O primeiro mês é pago na sua entrada; os seguintes vencem todo dia 5, com carência até o dia 10. Se você entrar com o mês em andamento, paga na entrada só as aulas que restam, em valor proporcional. Passada a carência sem pagamento, a matrícula e o acesso podem ser suspensos até a regularização.'],
     ['Valores', 'Beach tennis: R$ 225 (1x por semana) ou R$ 440 (2x). Tênis de campo: R$ 435 (1x) ou R$ 870 (2x). Quem já era aluno em dezembro de 2026 paga o valor anterior em janeiro, e o novo valor a partir do vencimento de 5 de fevereiro de 2027. Funcional: valor combinado com o professor.'],
