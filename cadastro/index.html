@@ -39,6 +39,7 @@
     <h1 class="titulo">BEM-VINDO AO SOLAR</h1>
     <div class="titulo faixa">FAÇA SEU CADASTRO</div>
     <p class="intro">Cadastro único do Solar Clube, para alunos, clubistas, ranking e day use. Já treina com a gente? Preencha também. Leva uns 4 minutos; tenha o CPF em mãos.</p>
+    <a class="botao-link" href="#bloco-combinado" id="ver-contrato">VER O CONTRATO DAS AULAS</a>
 
     <form id="form-cadastro" novalidate>
       <div class="armadilha" aria-hidden="true">
@@ -167,14 +168,14 @@
         <textarea id="parq-obs" maxlength="600"></textarea>
       </div>
 
-      <div class="escondido" id="bloco-combinado">
-        <div class="secao">4. Combinado das aulas</div>
-        <p class="dica" style="margin:4px 0 12px">Pagamento, chuva, faltas e reposições das aulas em turma.</p>
+      <div id="bloco-combinado">
+        <div class="secao">4. Contrato das aulas</div>
+        <p class="dica" style="margin:4px 0 12px">Nosso combinado: pagamento, chuva, faltas e reposições. Vale para todos os alunos de turma, novos e antigos.</p>
         <div id="combinado" class="combinado"></div>
         <div class="campo" id="c-combinado" style="margin-top:12px">
-          <label class="opcao aceite"><input type="checkbox" id="aceite-combinado"> Li e aceito o combinado das aulas.</label>
-          <div class="dica">Para consultar depois: <a href="../combinado/" target="_blank" rel="noopener" style="color:var(--amarelo)">abrir o combinado</a>.</div>
-          <div class="erro-campo">É preciso aceitar o combinado das aulas.</div>
+          <label class="opcao aceite"><input type="checkbox" id="aceite-combinado"> Li e aceito o contrato (combinado) das aulas em turma.</label>
+          <div class="dica">Para consultar depois: <a href="../combinado/" target="_blank" rel="noopener" style="color:var(--amarelo)">abrir o contrato</a>.</div>
+          <div class="erro-campo">É preciso aceitar o contrato das aulas.</div>
         </div>
       </div>
 
@@ -339,10 +340,16 @@
 
   COMBINADO.mostrar(el('combinado'));
   function ehTurma() { return valorRadio('tipo') === 'aluno' && valorRadio('tipoaula') === 'turma'; }
+  // O contrato fica à vista desde a abertura; só some para quem escolheu um perfil sem aula em turma.
+  function mostraContrato() {
+    var tipo = valorRadio('tipo');
+    return !tipo || (tipo === 'aluno' && valorRadio('tipoaula') !== 'particular');
+  }
 
   function atualizarAluno() {
-    el('bloco-combinado').classList.toggle('escondido', !ehTurma());
-    el('titulo-termos').textContent = (ehTurma() ? '5' : '4') + '. Termos';
+    el('bloco-combinado').classList.toggle('escondido', !mostraContrato());
+    el('ver-contrato').classList.toggle('escondido', !mostraContrato());
+    el('titulo-termos').textContent = (mostraContrato() ? '5' : '4') + '. Termos';
     var tipo = valorRadio('tipo'), mods = marcados('modalidade');
     el('bloco-aluno').classList.toggle('escondido', tipo !== 'aluno');
     var base = mods.indexOf('tenis') >= 0 && mods.indexOf('beach') < 0 ? 'tenis' : 'beach';
