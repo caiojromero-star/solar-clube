@@ -218,7 +218,7 @@
         <div class="form-linha">
           <label>Data<input type="date" id="b-data"></label>
           <label>Início<input type="time" id="b-ini" value="06:00" step="3600"></label>
-          <label>Fim<input type="time" id="b-fim" value="23:00" step="3600"></label>
+          <label>Fim<input type="time" id="b-fim" value="22:00" step="3600"></label>
           <label>Quadra<select id="b-quadra"><option value="">T1 e T2</option><option>T1</option><option>T2</option></select></label>
           <label>Motivo<input id="b-motivo" placeholder="Ex.: Feriado" style="width:160px"></label>
           <button class="b" id="b-add">Bloquear</button>
@@ -615,7 +615,7 @@
   };
   el('b-add').onclick = async function () {
     if (!el('b-data').value) return toast('Escolha a data.');
-    var u = await sb.from('quadra_bloqueios').insert({ data: el('b-data').value, inicio: el('b-ini').value || '06:00', fim: el('b-fim').value || '23:00', quadra: el('b-quadra').value || null, motivo: el('b-motivo').value.trim() || null });
+    var u = await sb.from('quadra_bloqueios').insert({ data: el('b-data').value, inicio: el('b-ini').value || '06:00', fim: el('b-fim').value || '22:00', quadra: el('b-quadra').value || null, motivo: el('b-motivo').value.trim() || null });
     if (u.error) return erro(u.error); el('b-motivo').value = ''; toast('Bloqueado.'); carregar();
   };
 

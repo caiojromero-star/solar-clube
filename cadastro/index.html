@@ -109,7 +109,7 @@
         <label>Você é</label>
         <div class="opcoes">
           <label class="opcao"><input type="radio" name="tipo" value="aluno"> <span>Aluno de aula<span class="preco">Turma ou particular. A mensalidade é paga ao seu professor.</span></span></label>
-          <label class="opcao"><input type="radio" name="tipo" value="clubista"> <span>Clubista do beach tennis<span class="preco">R$ 55/mês para jogar livre todos os dias.</span></span></label>
+          <label class="opcao"><input type="radio" name="tipo" value="clubista"> <span>Clubista do beach tennis<span class="preco">R$ 55/mês para jogar livre todos os dias. Vence todo dia 5.</span></span></label>
           <label class="opcao"><input type="radio" name="tipo" value="ranking_tenis"> <span>Ranking de tênis de campo<span class="preco">R$ 50/mês.</span></span></label>
           <label class="opcao"><input type="radio" name="tipo" value="dayuse"> <span>Day use<span class="preco">Beach tennis R$ 30 · Tênis de campo R$ 50 (por dia).</span></span></label>
         </div>
@@ -161,7 +161,7 @@
       </div>
 
       <div class="secao">3. Saúde (PAR-Q)</div>
-      <p class="dica" style="margin-top:-6px">Questionário de prontidão para atividade física, obrigatório pelo Regulamento (Art. 11). Responda com sinceridade.</p>
+      <p class="dica" style="margin-top:-6px">Questionário de prontidão para atividade física, obrigatório pelo Regulamento (Art. 11). Vale por 1 ano; depois, é só preencher de novo. Responda com sinceridade.</p>
       <div id="parq" class="opcoes"></div>
       <div class="alerta escondido" id="parq-alerta">Você respondeu <b>SIM</b> a pelo menos uma pergunta. Antes de começar ou continuar as atividades, consulte um médico e envie a liberação médica pelo WhatsApp do suporte (19) 99433-5341.</div>
       <div class="campo" id="c-parq-obs">
@@ -183,13 +183,13 @@
       <div class="secao" id="titulo-termos">5. Termos</div>
 
       <div class="campo" id="c-regulamento">
-        <label class="opcao aceite"><input type="checkbox" id="regulamento"> Li e aceito o Regulamento Geral do Solar Clube. Declaro que as respostas do PAR-Q são verdadeiras e que estou apto à prática esportiva, que é de minha responsabilidade.</label>
-        <div class="dica">Quer uma cópia do Regulamento? Peça pelo WhatsApp (19) 99433-5341.</div>
+        <label class="opcao aceite"><input type="checkbox" id="regulamento"> Li e aceito o Regulamento Geral do Solar Clube. <span id="declara-saude"></span></label>
+        <div class="dica">Para ler antes de aceitar: <a href="../regulamento/" target="_blank" rel="noopener" style="color:var(--amarelo)">abrir o Regulamento</a>.</div>
         <div class="erro-campo">É preciso aceitar o Regulamento.</div>
       </div>
 
       <div class="campo" id="c-biometria">
-        <label class="opcao aceite"><input type="checkbox" id="biometria"> Autorizo o uso da minha imagem facial (biometria) na catraca, apenas para controle de acesso, segurança e registro de frequência. Os dados são apagados em até 30 dias após o fim do meu vínculo, e posso revogar a autorização pelo suporte (Art. 13).</label>
+        <label class="opcao aceite"><input type="checkbox" id="biometria"> Autorizo o reconhecimento facial na catraca, apenas para controle de acesso, segurança e registro de frequência. Os dados do meu rosto são apagados em até 30 dias após o fim do meu vínculo, e posso revogar a autorização pelo suporte (Art. 13).</label>
         <div class="erro-campo">A catraca funciona por reconhecimento facial. Sem essa autorização, fale com o suporte para combinar outra forma de acesso.</div>
       </div>
 
@@ -222,7 +222,7 @@
   // O banco só aceita INSERIR (RLS): ninguém consegue ler ou mudar cadastros por aqui.
   var SUPABASE_URL = 'https://wpmsbzfwobodcqxkbacw.supabase.co';
   var SUPABASE_CHAVE_PUBLICA = 'sb_publishable_1QUirZF5fXtURr-qWuM2yQ_yfKVVhTd';
-  var VERSAO_REGULAMENTO = 'Regulamento Geral 2027-01';
+  var VERSAO_REGULAMENTO = 'Regulamento Geral 2027-01 v2';
 
   var PRECOS = { beach: { '1x': 'R$ 225/mês', '2x': 'R$ 440/mês' }, tenis: { '1x': 'R$ 435/mês', '2x': 'R$ 870/mês' } };
   var PARQ = [
@@ -291,7 +291,18 @@
   parqBox.addEventListener('change', function () {
     var algumSim = PARQ.some(function (_, i) { return valorRadio('p' + (i + 1)) === 'sim'; });
     el('parq-alerta').classList.toggle('escondido', !algumSim);
+    declararSaude(algumSim);
   });
+  // Quem responde SIM não declara estar apto: declara que vai apresentar a liberação médica.
+  function declararSaude(algumSim) {
+    var t = algumSim
+      ? 'Declaro que as respostas do PAR-Q são verdadeiras e que vou apresentar a liberação médica antes de começar ou continuar as atividades.'
+      : 'Declaro que as respostas do PAR-Q são verdadeiras e que estou apto à prática esportiva, que é de minha responsabilidade.';
+    if (el('declara-saude').textContent === t) return;
+    el('declara-saude').textContent = t;
+    el('regulamento').checked = false; // o texto mudou: precisa aceitar de novo
+  }
+  declararSaude(false);
 
   // Professores (lista pública: só nome e modalidade)
   var PROFESSORES = [];
