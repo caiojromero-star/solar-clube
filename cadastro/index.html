@@ -39,7 +39,7 @@
     <h1 class="titulo">BEM-VINDO AO SOLAR</h1>
     <div class="titulo faixa">FAÇA SEU CADASTRO</div>
     <p class="intro">Cadastro único do Solar Clube, para alunos, clubistas, ranking e day use. Já treina com a gente? Preencha também. Leva uns 4 minutos; tenha o CPF em mãos.</p>
-    <a class="botao-link" href="#bloco-combinado" id="ver-contrato">VER O CONTRATO DAS AULAS</a>
+    <a class="botao-link" href="#bloco-combinado" id="ver-contrato">VER O CONTRATO</a>
 
     <form id="form-cadastro" novalidate>
       <div class="armadilha" aria-hidden="true">
@@ -169,17 +169,17 @@
       </div>
 
       <div id="bloco-combinado">
-        <div class="secao">4. Contrato das aulas</div>
-        <p class="dica" style="margin:4px 0 12px">Nosso combinado: pagamento, chuva, faltas e reposições. Vale para todos os alunos de turma, novos e antigos.</p>
+        <div class="secao">4. Contrato</div>
+        <p class="dica" style="margin:4px 0 12px">Nosso combinado: pagamento, chuva, faltas e reposições. Todos leem e aceitam no cadastro; as regras de aula se aplicam a quem faz aula em turma.</p>
         <div id="combinado" class="combinado"></div>
         <div class="campo" id="c-combinado" style="margin-top:12px">
-          <label class="opcao aceite"><input type="checkbox" id="aceite-combinado"> Li e aceito o contrato (combinado) das aulas em turma.</label>
+          <label class="opcao aceite"><input type="checkbox" id="aceite-combinado"> Li e aceito o contrato do Solar Clube. As regras de aula se aplicam a quem faz aula em turma.</label>
           <div class="dica">Para consultar depois: <a href="../combinado/" target="_blank" rel="noopener" style="color:var(--amarelo)">abrir o contrato</a>.</div>
-          <div class="erro-campo">É preciso aceitar o contrato das aulas.</div>
+          <div class="erro-campo">É preciso aceitar o contrato.</div>
         </div>
       </div>
 
-      <div class="secao" id="titulo-termos">4. Termos</div>
+      <div class="secao" id="titulo-termos">5. Termos</div>
 
       <div class="campo" id="c-regulamento">
         <label class="opcao aceite"><input type="checkbox" id="regulamento"> Li e aceito o Regulamento Geral do Solar Clube. Declaro que as respostas do PAR-Q são verdadeiras e que estou apto à prática esportiva, que é de minha responsabilidade.</label>
@@ -339,17 +339,7 @@
   }
 
   COMBINADO.mostrar(el('combinado'));
-  function ehTurma() { return valorRadio('tipo') === 'aluno' && valorRadio('tipoaula') === 'turma'; }
-  // O contrato fica à vista desde a abertura; só some para quem escolheu um perfil sem aula em turma.
-  function mostraContrato() {
-    var tipo = valorRadio('tipo');
-    return !tipo || (tipo === 'aluno' && valorRadio('tipoaula') !== 'particular');
-  }
-
   function atualizarAluno() {
-    el('bloco-combinado').classList.toggle('escondido', !mostraContrato());
-    el('ver-contrato').classList.toggle('escondido', !mostraContrato());
-    el('titulo-termos').textContent = (mostraContrato() ? '5' : '4') + '. Termos';
     var tipo = valorRadio('tipo'), mods = marcados('modalidade');
     el('bloco-aluno').classList.toggle('escondido', tipo !== 'aluno');
     var base = mods.indexOf('tenis') >= 0 && mods.indexOf('beach') < 0 ? 'tenis' : 'beach';
@@ -414,7 +404,7 @@
       parq['p' + (i + 1)] = v === 'sim';
       if (v === 'sim') algumSim = true;
     });
-    if (ehTurma()) ok = marcar('c-combinado', !el('aceite-combinado').checked) && ok;
+    ok = marcar('c-combinado', !el('aceite-combinado').checked) && ok;
     ok = marcar('c-regulamento', !el('regulamento').checked) && ok;
     ok = marcar('c-biometria', !el('biometria').checked) && ok;
     ok = marcar('c-lgpd', !el('lgpd').checked) && ok;
@@ -452,7 +442,7 @@
         rosto_na_catraca: rosto,
         parq: parq, parq_alerta: algumSim, parq_obs: el('parq-obs').value.trim() || null,
         aceite_regulamento: true, aceite_biometria: true, autoriza_imagem: el('imagem').checked, aceite_lgpd: true,
-        versao_regulamento: VERSAO_REGULAMENTO + (ehTurma() ? ' + ' + COMBINADO.VERSAO : '')
+        versao_regulamento: VERSAO_REGULAMENTO + ' + ' + COMBINADO.VERSAO
       })
     }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
