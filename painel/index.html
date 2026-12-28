@@ -314,6 +314,14 @@
   function montarTudo() { montarResumo(); montarFiltroProf(); montarTurmas(); montarPessoas(); montarReceb(); montarRepasses(); montarProfessores(); montarAgenda(); }
 
   // ---------- Resumo ----------
+  // Professores do aluno: o do cadastro e o da segunda turma, sem repetir.
+  function profsDe(p) {
+    var ids = p.professor_id ? [p.professor_id] : [];
+    var t2 = p.tipo_aula === 'turma' && p.turma_id2 && (D.turmas || []).filter(function (t) { return t.id === p.turma_id2; })[0];
+    if (t2 && ids.indexOf(t2.professor_id) < 0) ids.push(t2.professor_id);
+    return ids;
+  }
+  function nomeProf(id) { var p = D.professores.filter(function (x) { return x.id === id; })[0]; return p ? p.nome : ''; }
   function ativos() { return D.pessoas.filter(function (p) { return p.ativo; }); }
   function montarResumo() {
     var a = ativos();
@@ -328,7 +336,7 @@
     ];
     el('cards').innerHTML = cards.map(function (c) { return '<div class="card' + (c[2] ? ' alerta' : '') + '"><div class="v">' + c[0] + '</div><div class="l">' + c[1] + '</div></div>'; }).join('');
 
-    var porProf = {}; alunos.forEach(function (p) { var k = p.professor_nome || 'Sem professor'; porProf[k] = (porProf[k] || 0) + 1; });
+    var porProf = {}; alunos.forEach(function (p) { var ks = profsDe(p).map(nomeProf); (ks.length ? ks : ['Sem professor']).forEach(function (k) { porProf[k] = (porProf[k] || 0) + 1; }); });
     el('g-prof').innerHTML = barras(porProf) || '<p class="vazio">Nenhum aluno cadastrado ainda.</p>';
     var porMod = {}; a.forEach(function (p) { (p.modalidades || []).forEach(function (m) { var k = NOME_MOD[m] || m; porMod[k] = (porMod[k] || 0) + 1; }); });
     el('g-mod').innerHTML = barras(porMod) || '<p class="vazio">Sem cadastros.</p>';
@@ -381,17 +389,18 @@
       if (t === 'aluno' && !ehAluno(p)) return false;
       if (t && t !== 'aluno' && p.tipo !== t) return false;
       if (m && (p.modalidades || []).indexOf(m) < 0) return false;
-      if (pr && String(p.professor_id) !== pr) return false;
+      if (pr && profsDe(p).map(String).indexOf(pr) < 0) return false;
       var ft = el('f-turma').value;
       if (ft === 'particular' && p.tipo_aula !== 'particular') return false;
-      if (ft === 'semturma' && !(ehAluno(p) && p.tipo_aula !== 'particular' && !p.turma_id)) return false;
-      if (ft && ft !== 'particular' && ft !== 'semturma' && String(p.turma_id) !== ft) return false;
+      if (ft === 'semturma' && !(ehAluno(p) && p.tipo_aula !== 'particular' && !p.turma_id && !p.turma_id2)) return false;
+      if (ft && ft !== 'particular' && ft !== 'semturma' && String(p.turma_id) !== ft && String(p.turma_id2) !== ft) return false;
       if (pe === 'parq' && !p.parq_alerta) return false;
       if (pe === 'rosto' && p.rosto_na_catraca === 'sim') return false;
       if (pe === 'semprof' && !(ehAluno(p) && !p.professor_id)) return false;
       return true;
     });
   }
+  function turmasDe(p) { return [p.turma_id, p.turma_id2].filter(function (id) { return id && TURMA_NOME[id]; }).map(function (id) { return TURMA_NOME[id]; }); }
   function montarPessoas() {
     var lista = filtradas();
     el('t-pessoas').innerHTML = lista.map(function (p) {
@@ -401,10 +410,10 @@
       termos.push(p.rosto_na_catraca === 'sim' ? '<span class="tag ok">rosto ok</span>' : '<span class="tag al">rosto pendente</span>');
       if (p.autoriza_imagem === false) termos.push('<span class="tag er">sem uso de imagem</span>');
       var tipo = NOME_TIPO[p.tipo] || p.tipo; if (ehAluno(p) && p.frequencia) tipo += ' ' + p.frequencia;
-      if (ehAluno(p)) tipo += p.tipo_aula === 'particular' ? ' · Particular' : (p.turma_id && TURMA_NOME[p.turma_id] ? ' · ' + TURMA_NOME[p.turma_id] : ' · Turma (não informada)');
+      if (ehAluno(p)) tipo += p.tipo_aula === 'particular' ? ' · Particular' : ' · ' + (turmasDe(p).join(' + ') || 'Turma (não informada)');
       return '<tr class="' + (p.ativo ? '' : 'inativo') + '"><td><b>' + esc(p.nome) + '</b>' + (p.responsavel_nome ? '<br><small>Resp.: ' + esc(p.responsavel_nome) + '</small>' : '') + '</td>' +
         '<td>' + esc(tipo) + '</td><td>' + (p.modalidades || []).map(function (m) { return '<span class="tag">' + (NOME_MOD[m] || m) + '</span>'; }).join('') + '</td>' +
-        '<td>' + esc(p.professor_nome || (ehAluno(p) ? '—' : '')) + '</td>' +
+        '<td>' + esc((ehAluno(p) ? profsDe(p).map(nomeProf).join(', ') : p.professor_nome) || (ehAluno(p) ? '—' : '')) + '</td>' +
         '<td><a href="https://wa.me/55' + esc(p.celular) + '" target="_blank" rel="noopener">' + fone(p.celular) + '</a>' + (p.email ? '<br><small>' + esc(p.email) + '</small>' : '') + '</td>' +
         '<td>' + (p.idade == null ? '' : p.idade) + '</td><td>' + termos.join('') + '</td><td>' + dataBR(p.criado_em) + '</td>' +
         '<td><button class="b sec peq" onclick="alternarAtivo(\'' + p.id + '\',' + !p.ativo + ')">' + (p.ativo ? 'Desativar' : 'Reativar') + '</button></td></tr>';
@@ -417,8 +426,8 @@
   };
   ['f-busca', 'f-tipo', 'f-mod', 'f-prof', 'f-turma', 'f-pend', 'f-inativos'].forEach(function (id) { el(id).addEventListener('input', montarPessoas); el(id).addEventListener('change', montarPessoas); });
   el('exportar').onclick = function () {
-    var cols = ['nome', 'cpf', 'celular', 'email', 'idade', 'tipo', 'frequencia', 'modalidades', 'professor_nome', 'parq_alerta', 'parq_obs', 'rosto_na_catraca', 'autoriza_imagem', 'responsavel_nome', 'ativo', 'criado_em'];
-    var linhas = [cols.join(';')].concat(filtradas().map(function (p) { return cols.map(function (c) { var v = p[c]; if (Array.isArray(v)) v = v.join(','); return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }));
+    var cols = ['nome', 'cpf', 'celular', 'email', 'idade', 'tipo', 'frequencia', 'modalidades', 'professor_nome', 'turmas', 'parq_alerta', 'parq_obs', 'rosto_na_catraca', 'autoriza_imagem', 'responsavel_nome', 'ativo', 'criado_em'];
+    var linhas = [cols.join(';')].concat(filtradas().map(function (p) { return cols.map(function (c) { var v = c === 'turmas' ? turmasDe(p).join(' + ') : p[c]; if (Array.isArray(v)) v = v.join(','); return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }));
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + linhas.join('\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = 'pessoas-solar-' + el('mes').value + '.csv'; a.click();
   };
@@ -471,7 +480,7 @@
 
   // ---------- Repasses ----------
   function montarRepasses() {
-    var alunosPorProf = {}; ativos().filter(ehAluno).forEach(function (p) { if (p.professor_id) alunosPorProf[p.professor_id] = (alunosPorProf[p.professor_id] || 0) + 1; });
+    var alunosPorProf = {}; ativos().filter(ehAluno).forEach(function (p) { profsDe(p).forEach(function (id) { alunosPorProf[id] = (alunosPorProf[id] || 0) + 1; }); });
     var rep = {}; D.repasses.forEach(function (r) { rep[r.professor_id] = r; });
     var tot = 0, totPago = 0;
     el('t-repasses').innerHTML = D.professores.filter(function (p) { return p.ativo || rep[p.id]; }).map(function (p) {
@@ -530,7 +539,7 @@
   function montarTurmas() {
     var nomesProf = {}; D.professores.forEach(function (p) { nomesProf[p.id] = p.nome; });
     TURMA_NOME = {}; (D.turmas || []).forEach(function (t) { TURMA_NOME[t.id] = nomeTurma(t) + ' (' + (nomesProf[t.professor_id] || '') + ')'; });
-    var ocup = {}; ativos().forEach(function (p) { if (p.turma_id && p.tipo_aula === 'turma') ocup[p.turma_id] = (ocup[p.turma_id] || 0) + 1; });
+    var ocup = {}; ativos().forEach(function (p) { if (p.tipo_aula === 'turma') [p.turma_id, p.turma_id2].forEach(function (id) { if (id) ocup[id] = (ocup[id] || 0) + 1; }); });
     var optsProf = D.professores.filter(function (p) { return p.ativo; }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.nome) + '</option>'; }).join('');
     var a1 = el('ft-prof').value; el('ft-prof').innerHTML = '<option value="">Todos os professores</option>' + optsProf; el('ft-prof').value = a1;
     var a2 = el('nt-prof').value; el('nt-prof').innerHTML = optsProf; if (a2) el('nt-prof').value = a2;
